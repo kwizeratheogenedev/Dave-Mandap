@@ -1,0 +1,61 @@
+---
+import Photo from './Photo.astro';
+import { gallery } from '../data/site';
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'cuts', label: 'Cuts' },
+  { id: 'colour', label: 'Colour & perms' },
+  { id: 'spa', label: 'Spa' },
+  { id: 'studio', label: 'Studio' },
+];
+const spans = ['row-span-2', '', '', 'row-span-2', '', 'row-span-2', '', ''];
+---
+<section id="gallery" class="bg-cream py-20 sm:py-28">
+  <div class="container-x">
+    <div class="reveal flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <p class="eyebrow">Recent work</p>
+        <h2 class="h-display mt-4 text-4xl sm:text-5xl">From the chair.</h2>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter gallery">
+        {filters.map((f, i) => (
+          <button
+            type="button"
+            data-filter={f.id}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            class="rounded-full border border-ink/15 px-4 py-2 text-[13px] font-semibold text-ink/65 transition hover:border-ink/40 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream"
+          >{f.label}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-10 grid auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[14rem] md:grid-cols-4">
+      {gallery.map((p, i) => (
+        <div data-cat={p.cat} class:list={['gallery-item reveal group', spans[i]]} style={`transition-delay:${(i % 4) * 60}ms`}>
+          <Photo photo={p} class="h-full w-full rounded-2xl">
+            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10 text-[13px] font-semibold text-white">
+              {p.label}
+            </figcaption>
+          </Photo>
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-8 text-center text-[14px] text-ink/55">
+      See more every week on <a class="font-semibold text-ink underline decoration-brass underline-offset-4" href="https://www.instagram.com/davemandap/" target="_blank" rel="noopener">@davemandap</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const f = b.dataset.filter;
+      document.querySelectorAll<HTMLElement>('.gallery-item').forEach((el) => {
+        el.style.display = f === 'all' || el.dataset.cat === f ? '' : 'none';
+      });
+    }),
+  );
+</script>

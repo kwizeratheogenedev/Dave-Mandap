@@ -1,0 +1,122 @@
+---
+import { business, hours, faqs, locations } from '../data/site';
+const mapSrc = `https://www.google.com/maps?q=${business.lat},${business.lng}&z=16&output=embed`;
+---
+<section id="faq" class="bg-cream py-20 sm:py-28">
+  <div class="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+    <div class="reveal">
+      <p class="eyebrow">Before you book</p>
+      <h2 class="h-display mt-4 text-4xl leading-[1.05] sm:text-5xl">Good questions.</h2>
+      <p class="mt-5 max-w-sm text-[15px] leading-relaxed text-ink/60">
+        Something else? Message us on WhatsApp. We usually answer within minutes during opening hours.
+      </p>
+    </div>
+    <div class="reveal divide-y divide-ink/10 border-y border-ink/10">
+      {faqs.map((f) => (
+        <details class="group py-1">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16.5px] font-bold [&::-webkit-details-marker]:hidden">
+            {f.q}
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-ink/15 text-lg leading-none transition group-open:rotate-45 group-open:bg-ink group-open:text-cream">+</span>
+          </summary>
+          <p class="pb-6 pr-12 text-[15px] leading-relaxed text-ink/65">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section id="visit" class="bg-paper py-20 sm:py-28">
+  <div class="container-x">
+    <div class="reveal">
+      <p class="eyebrow">Visit us</p>
+      <h2 class="h-display mt-4 text-4xl sm:text-5xl">Find the studio.</h2>
+    </div>
+
+    <div class="mt-10 grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+      <div class="reveal card overflow-hidden p-0">
+        <iframe
+          title="Map to Dave Mandap Salon & Spa"
+          src={mapSrc}
+          class="h-[22rem] w-full border-0 grayscale-[35%] lg:h-full lg:min-h-[30rem]"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+
+      <div class="space-y-5">
+        <div class="reveal card p-7">
+          <p class="flex items-center gap-2 text-[13px] font-semibold">
+            <span class="h-2 w-2 rounded-full bg-emerald-500" data-open-dot></span>
+            <span data-open-label>Open now</span>
+            <span class="font-normal text-stone" data-open-sub></span>
+          </p>
+          <address class="mt-4 not-italic">
+            <span class="block font-display text-[22px] leading-tight">{business.street}</span>
+            <span class="block text-[15px] text-ink/60">{business.area}, {business.city} · {business.plusCode}</span>
+          </address>
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href={business.mapsUrl} target="_blank" rel="noopener" class="btn btn-ghost !py-2.5">Directions</a>
+            <a href={`tel:${business.phoneIntl}`} class="btn btn-ghost !py-2.5">Call {business.phoneDisplay}</a>
+          </div>
+        </div>
+
+        <div class="reveal card p-7">
+          <h3 class="text-[12px] font-semibold uppercase tracking-[0.2em] text-stone">Opening hours</h3>
+          <table class="mt-4 w-full text-[15px]">
+            <tbody>
+              {hours.map((h) => (
+                <tr data-day={h.idx} class="border-b border-ink/5 last:border-0 data-[today]:font-bold">
+                  <td class="py-2">{h.day}<span class="today-tag ml-2 hidden rounded-full bg-brass/20 px-2 py-0.5 text-[10px] uppercase tracking-wider text-brass-deep">Today</span></td>
+                  <td class="py-2 text-right tabular-nums">{h.open} – {h.close}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="reveal card p-7">
+          <h3 class="text-[12px] font-semibold uppercase tracking-[0.2em] text-stone">Locations</h3>
+          <ul class="mt-4 space-y-4">
+            {locations.map((l) => (
+              <li class="flex items-start justify-between gap-4">
+                <span>
+                  <span class="block font-bold">{l.name}</span>
+                  <span class="block text-[14px] text-ink/55">{l.addr}</span>
+                </span>
+                <span class:list={['shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider', l.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-sand text-brass-deep']}>
+                  {l.status === 'open' ? 'Open' : 'Coming soon'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { hours } from '../data/site';
+  const d = new Date();
+  const k = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 2 * 3600000);
+  const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
+  const today = hours.find((h) => h.idx === k.getDay())!;
+  const nowMin = k.getHours() * 60 + k.getMinutes();
+  const open = nowMin >= toMin(today.open) && nowMin < toMin(today.close);
+  let sub = '';
+  if (open) sub = `until ${today.close}`;
+  else if (nowMin < toMin(today.open)) sub = `opens ${today.open} today`;
+  else {
+    const next = hours.find((h) => h.idx === (k.getDay() + 1) % 7)!;
+    sub = `opens ${next.open} tomorrow`;
+  }
+  document.querySelectorAll('[data-open-label]').forEach((el) => (el.textContent = open ? 'Open now' : 'Closed now'));
+  document.querySelectorAll('[data-open-sub]').forEach((el) => (el.textContent = sub));
+  document.querySelectorAll<HTMLElement>('[data-open-dot]').forEach((el) => {
+    if (!open) el.style.background = '#b4633b';
+  });
+  document.querySelectorAll<HTMLElement>('[data-open-ping]').forEach((el) => (el.style.display = open ? '' : 'none'));
+  document.querySelectorAll('[data-today-hours]').forEach((el) => (el.textContent = `${today.open}–${today.close}`));
+  const row = document.querySelector<HTMLElement>(`tr[data-day="${today.idx}"]`);
+  row?.setAttribute('data-today', '');
+  row?.querySelector('.today-tag')?.classList.remove('hidden');
+</script>

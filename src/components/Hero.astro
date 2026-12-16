@@ -1,0 +1,74 @@
+---
+import Photo from './Photo.astro';
+import { business, heroPhoto, hours } from '../data/site';
+const waText = encodeURIComponent("Hello Dave Mandap Salon! I'd like to book an appointment.");
+---
+<section id="top" class="grain relative -mt-[4.5rem] overflow-hidden bg-ink pt-[4.5rem] text-cream">
+  <div class="pointer-events-none absolute -left-40 top-20 h-[36rem] w-[36rem] rounded-full bg-brass/10 blur-3xl" aria-hidden="true"></div>
+
+  <div class="container-x relative grid items-center gap-12 pb-20 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:pb-28 lg:pt-20">
+    <div>
+      <a href="#reviews" class="reveal inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 pl-2 pr-4 text-[12.5px] text-cream/80 hover:border-brass/50">
+        <span class="rounded-full bg-brass px-2 py-0.5 text-[11px] font-bold text-ink">{business.rating} ★</span>
+        Rated by {business.reviewCount} clients on Google
+      </a>
+
+      <h1 class="reveal h-display mt-7 text-[2.65rem] leading-[1.02] sm:text-6xl lg:text-[4.6rem]">
+        Haircuts, colour &amp; massage in{" "}
+        <em class="font-normal italic text-brass-2">Kisimenti,</em> Kigali.
+      </h1>
+
+      <p class="reveal mt-6 max-w-xl text-[17px] leading-relaxed text-cream/70">
+        A Filipino-run salon &amp; spa trusted by locals, expats and visitors. Precision cuts for every hair type, and
+        every visit finishes with a relaxing head, back &amp; shoulder massage.
+      </p>
+
+      <div class="reveal mt-9 flex flex-wrap items-center gap-3">
+        <a href="#book" class="btn btn-book">
+          Book your visit
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a href={`https://wa.me/${business.whatsapp}?text=${waText}`} target="_blank" rel="noopener" class="btn btn-ghost-dark">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.2 8.2 0 0 1-4.1-3.6c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1.1 2.5 5.9 5.9 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+          WhatsApp us
+        </a>
+      </div>
+
+      <dl class="reveal mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-white/10 pt-7">
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-cream/45">Open today</dt>
+          <dd class="mt-1.5 text-[15px] font-semibold" data-today-hours>{hours[0].open}–{hours[0].close}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-cream/45">Hair types</dt>
+          <dd class="mt-1.5 text-[15px] font-semibold">All welcome</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] uppercase tracking-[0.18em] text-cream/45">Pay by</dt>
+          <dd class="mt-1.5 text-[15px] font-semibold">Card · Tap</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="reveal relative mx-auto w-full max-w-md lg:max-w-none">
+      <Photo photo={heroPhoto} eager class="aspect-[4/5] w-full rounded-[2rem] ring-1 ring-white/10" />
+
+      <div class="absolute -left-4 bottom-10 w-60 rounded-2xl bg-cream p-4 text-ink shadow-2xl sm:-left-10">
+        <div class="flex items-center gap-1 text-brass-deep" aria-hidden="true">★★★★★</div>
+        <p class="mt-2 font-display text-[15px] leading-snug">“The best Salon and Spa in Kigali, Rwanda.”</p>
+        <p class="mt-2 text-[11px] font-semibold uppercase tracking-wider text-stone">Dexter B. · Google</p>
+      </div>
+
+      <div class="absolute -right-3 top-8 flex items-center gap-3 rounded-2xl border border-white/10 bg-ink/80 px-4 py-3 backdrop-blur sm:-right-6">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70" data-open-ping></span>
+          <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" data-open-dot></span>
+        </span>
+        <div>
+          <p class="text-[13px] font-semibold" data-open-label>Open now</p>
+          <p class="text-[11px] text-cream/55" data-open-sub>Kisimenti studio</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

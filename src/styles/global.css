@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/manrope";
+
+@theme {
+  --color-ink: #16120f;
+  --color-ink-2: #221c17;
+  --color-ink-3: #2e2620;
+  --color-cream: #f7f1e8;
+  --color-paper: #fbf8f3;
+  --color-sand: #eadfce;
+  --color-stone: #8b7f72;
+  --color-brass: #c9a25d;
+  --color-brass-2: #e0c48c;
+  --color-brass-deep: #9c7a3c;
+  --color-clay: #b4633b;
+  --color-sage: #5f6f5a;
+
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-brass);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-brass-deep);
+}
+
+@utility h-display {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 50, "opsz" 96;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition: all 0.3s var(--ease-out-soft);
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@utility btn-book {
+  background: var(--color-brass);
+  color: var(--color-ink);
+  box-shadow: 0 8px 30px -10px rgb(201 162 93 / 0.75);
+  &:hover {
+    background: var(--color-brass-2);
+  }
+}
+
+@utility btn-ghost-dark {
+  border: 1px solid rgb(255 255 255 / 0.2);
+  color: var(--color-cream);
+  &:hover {
+    border-color: var(--color-brass);
+    color: var(--color-brass-2);
+  }
+}
+
+@utility btn-ghost {
+  border: 1px solid rgb(22 18 15 / 0.15);
+  color: var(--color-ink);
+  &:hover {
+    border-color: rgb(22 18 15 / 0.4);
+  }
+}
+
+@utility card {
+  border-radius: 1.5rem;
+  background: white;
+  box-shadow:
+    0 0 0 1px rgb(22 18 15 / 0.05),
+    0 1px 2px rgb(22 18 15 / 0.04),
+    0 12px 40px -20px rgb(22 18 15 / 0.18);
+}
+
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+}
+
+/* Reveal-on-scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.8s var(--ease-out-soft),
+    transform 0.8s var(--ease-out-soft);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

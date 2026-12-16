@@ -1,0 +1,39 @@
+---
+import { reviews, business } from '../data/site';
+---
+<section id="reviews" class="bg-paper py-20 sm:py-28">
+  <div class="container-x">
+    <div class="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+      <div class="reveal">
+        <p class="eyebrow">Reviews</p>
+        <p class="h-display mt-5 text-[5.5rem] leading-none">{business.rating}</p>
+        <p class="mt-3 text-xl tracking-[0.2em] text-brass" aria-label={`${business.rating} out of 5 stars`}>★★★★★</p>
+        <p class="mt-3 text-[15px] text-ink/60">Average from {business.reviewCount} Google reviews</p>
+        <a href={business.reviewsUrl} target="_blank" rel="noopener" class="btn btn-ghost mt-7">Read all reviews on Google</a>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        {reviews.map((r, i) => (
+          <figure class:list={['card reveal flex flex-col justify-between p-7', i === 0 && 'sm:col-span-2']} style={`transition-delay:${i * 80}ms`}>
+            <blockquote class:list={['font-display leading-snug text-ink', i === 0 ? 'text-[1.7rem]' : 'text-[1.3rem]']}>“{r.quote}”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <span class="grid h-9 w-9 place-items-center rounded-full bg-sand text-[13px] font-bold text-brass-deep">{r.name[0]}</span>
+              <span>
+                <span class="block text-[14px] font-bold">{r.name}</span>
+                <span class="block text-[12px] text-stone">{r.meta}</span>
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+
+    <ul class="reveal mt-14 flex flex-wrap justify-center gap-x-8 gap-y-3 border-t border-ink/10 pt-8 text-[13px] font-semibold text-ink/50">
+      <li>What clients mention most:</li>
+      <li class="text-ink/75">Scalp massage</li>
+      <li class="text-ink/75">Back massage</li>
+      <li class="text-ink/75">Men's haircut</li>
+      <li class="text-ink/75">Fair pricing</li>
+    </ul>
+  </div>
+</section>

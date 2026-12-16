@@ -1,0 +1,66 @@
+---
+import Photo from './Photo.astro';
+import { ritual, formatRwf, aboutPhoto, business } from '../data/site';
+---
+<section id="ritual" class="grain relative overflow-hidden bg-ink py-20 text-cream sm:py-28">
+  <div class="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+    <div class="reveal order-2 lg:order-1">
+      <p class="eyebrow !text-brass">Signature service</p>
+      <h2 class="h-display mt-4 text-4xl leading-[1.05] sm:text-[3.4rem]">{ritual.name}</h2>
+      <p class="mt-5 max-w-lg text-[16px] leading-relaxed text-cream/65">
+        The visit our regulars ask for by name. {ritual.mins} unhurried minutes, from first conversation to the last
+        stretch of your shoulders.
+      </p>
+
+      <ol class="mt-9 space-y-0">
+        {ritual.steps.map((s, i) => (
+          <li class="flex items-center gap-5 border-t border-white/10 py-4 last:border-b">
+            <span class="font-display text-[15px] italic text-brass">0{i + 1}</span>
+            <span class="text-[15.5px] text-cream/85">{s}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div class="mt-9 flex flex-wrap items-center gap-5">
+        <button type="button" data-add={ritual.id} data-go-book class="btn btn-book">
+          Book the Ritual · {formatRwf(ritual.price)}
+        </button>
+        <span class="text-[13px] text-cream/50">{ritual.mins} min · sample price</span>
+      </div>
+    </div>
+
+    <div class="reveal order-1 lg:order-2">
+      <div class="relative">
+        <Photo photo={aboutPhoto} class="aspect-[5/6] w-full rounded-[2rem] ring-1 ring-white/10" />
+        <div class="absolute inset-x-5 bottom-5 rounded-2xl bg-ink/75 p-5 backdrop-blur-md ring-1 ring-white/10">
+          <p class="font-display text-[19px] leading-snug">“They are so open, professional, and attentive to what you want.”</p>
+          <p class="mt-2 text-[11px] font-semibold uppercase tracking-wider text-brass">Nergis Z. · Google review</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="bg-paper py-20 sm:py-28">
+  <div class="container-x grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+    <div class="reveal">
+      <p class="eyebrow">Meet {business.owner}</p>
+      <h2 class="h-display mt-4 text-4xl leading-[1.05] sm:text-5xl">A Filipino hair salon, at home in Kigali.</h2>
+    </div>
+    <div class="reveal space-y-5 text-[16.5px] leading-relaxed text-ink/70">
+      <p>
+        Dave brings the attention to detail Filipino salons are known for: listening first, cutting carefully and never
+        rushing the finish. Clients come from across Kigali and from all over the world, and many of them come back for
+        every cut.
+      </p>
+      <p>
+        Beyond the chair, Dave runs hands-on hair-treatment training for stylists, sharing techniques like rebonding,
+        perms and colour care with Kigali's next generation of hairdressers.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-3">
+        <a href={business.instagram} target="_blank" rel="noopener" class="btn btn-ghost">Follow on Instagram</a>
+        <a href="#book" class="btn btn-ghost">Ask about training</a>
+      </div>
+    </div>
+  </div>
+</section>

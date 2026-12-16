@@ -1,0 +1,44 @@
+---
+import type { Photo } from '../data/site';
+interface Props {
+  photo: Photo;
+  class?: string;
+  eager?: boolean;
+  sizes?: string;
+}
+const { photo, class: cls = '', eager = false } = Astro.props;
+const tones = [
+  'radial-gradient(120% 80% at 80% 10%, rgba(201,162,93,.35), transparent 55%), linear-gradient(160deg,#3b2d23,#16120f)',
+  'radial-gradient(120% 80% at 20% 0%, rgba(224,196,140,.35), transparent 55%), linear-gradient(160deg,#6d4b2f,#231a13)',
+  'radial-gradient(120% 80% at 80% 0%, rgba(201,162,93,.25), transparent 55%), linear-gradient(160deg,#55624f,#1b2019)',
+  'radial-gradient(120% 80% at 10% 100%, rgba(180,99,59,.35), transparent 55%), linear-gradient(160deg,#2f2620,#0e0b09)',
+];
+---
+<figure class:list={['relative overflow-hidden bg-ink', cls]}>
+  {photo.src ? (
+    <img
+      src={photo.src}
+      alt={photo.alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out-soft group-hover:scale-[1.04]"
+    />
+  ) : (
+    <div
+      class="grain absolute inset-0"
+      style={`background:${tones[photo.tone % tones.length]}`}
+      role="img"
+      aria-label={photo.alt}
+    >
+      <svg class="absolute -right-6 -bottom-6 h-40 w-40 text-white/[0.06]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+        <circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle>
+        <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"></path>
+      </svg>
+      <span class="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55 backdrop-blur">
+        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"></path><circle cx="12" cy="13" r="3"></circle></svg>
+        Your photo
+      </span>
+    </div>
+  )}
+  <slot />
+</figure>

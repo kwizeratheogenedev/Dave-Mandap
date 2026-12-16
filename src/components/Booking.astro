@@ -1,0 +1,323 @@
+---
+import { menu, ritual, hours, business } from '../data/site';
+const services = [
+  { id: ritual.id, name: ritual.name, mins: ritual.mins, price: ritual.price, from: false, cat: 'Signature' },
+  ...menu.flatMap((c) => c.items.map((s) => ({ id: s.id, name: s.name, mins: s.mins, price: s.price, from: !!s.from, cat: c.label }))),
+];
+const payload = { services, hours, whatsapp: business.whatsapp };
+---
+<section id="book" class="relative bg-ink py-20 text-cream sm:py-28">
+  <div class="container-x">
+    <div class="reveal max-w-2xl">
+      <p class="eyebrow !text-brass">Book a visit</p>
+      <h2 class="h-display mt-4 text-4xl leading-[1.05] sm:text-5xl">Pick your service and time. We'll confirm on WhatsApp.</h2>
+      <p class="mt-4 text-[15.5px] text-cream/60">No app, no account. Takes about 30 seconds.</p>
+    </div>
+
+    <form id="booking-form" class="mt-12 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]" novalidate>
+      <div class="min-w-0 space-y-6">
+        <!-- Step 1 -->
+        <fieldset class="rounded-3xl bg-ink-2 p-6 ring-1 ring-white/5 sm:p-8">
+          <legend class="sr-only">Services</legend>
+          <div class="flex items-center gap-3">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-brass text-[12px] font-bold text-ink">1</span>
+            <h3 class="text-[17px] font-bold">What would you like?</h3>
+          </div>
+          <ul id="bk-selected" class="mt-5 flex flex-wrap gap-2" aria-live="polite"></ul>
+          <label class="mt-4 block">
+            <span class="sr-only">Add a service</span>
+            <select id="bk-add" class="w-full appearance-none rounded-2xl border border-white/10 bg-ink-3 px-4 py-3.5 text-[15px] text-cream outline-none focus:border-brass">
+              <option value="">+ Add a service…</option>
+              {['Signature', ...menu.map((c) => c.label)].map((cat) => (
+                <optgroup label={cat}>
+                  {services.filter((s) => s.cat === cat).map((s) => <option value={s.id}>{s.name}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        </fieldset>
+
+        <!-- Step 2 -->
+        <fieldset class="rounded-3xl bg-ink-2 p-6 ring-1 ring-white/5 sm:p-8">
+          <legend class="sr-only">Date and time</legend>
+          <div class="flex items-center gap-3">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-brass text-[12px] font-bold text-ink">2</span>
+            <h3 class="text-[17px] font-bold">When suits you?</h3>
+          </div>
+          <div id="bk-days" class="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-2" role="radiogroup" aria-label="Day"></div>
+          <div id="bk-times" class="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Time"></div>
+          <p id="bk-times-empty" class="mt-4 hidden text-[14px] text-cream/50">No more times today. Please pick another day.</p>
+        </fieldset>
+
+        <!-- Step 3 -->
+        <fieldset class="rounded-3xl bg-ink-2 p-6 ring-1 ring-white/5 sm:p-8">
+          <legend class="sr-only">Your details</legend>
+          <div class="flex items-center gap-3">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-brass text-[12px] font-bold text-ink">3</span>
+            <h3 class="text-[17px] font-bold">Your details</h3>
+          </div>
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <label class="block">
+              <span class="text-[12px] font-semibold uppercase tracking-wider text-cream/50">Your name</span>
+              <input id="bk-name" required autocomplete="given-name" class="mt-2 w-full rounded-2xl border border-white/10 bg-ink-3 px-4 py-3.5 text-[15px] outline-none placeholder:text-cream/30 focus:border-brass" placeholder="e.g. Aline" />
+            </label>
+            <label class="block">
+              <span class="text-[12px] font-semibold uppercase tracking-wider text-cream/50">Stylist</span>
+              <select id="bk-stylist" class="mt-2 w-full appearance-none rounded-2xl border border-white/10 bg-ink-3 px-4 py-3.5 text-[15px] outline-none focus:border-brass">
+                <option>Dave</option>
+                <option>No preference</option>
+              </select>
+            </label>
+            <label class="block sm:col-span-2">
+              <span class="text-[12px] font-semibold uppercase tracking-wider text-cream/50">Anything we should know? <span class="normal-case tracking-normal text-cream/30">(optional)</span></span>
+              <textarea id="bk-note" rows="2" class="mt-2 w-full resize-none rounded-2xl border border-white/10 bg-ink-3 px-4 py-3.5 text-[15px] outline-none placeholder:text-cream/30 focus:border-brass" placeholder="Hair length, a photo you'll send, first visit…"></textarea>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Summary -->
+      <aside class="lg:sticky lg:top-24 lg:self-start">
+        <div class="rounded-3xl bg-cream p-6 text-ink sm:p-8">
+          <h3 class="font-display text-2xl">Your booking</h3>
+          <ul id="bk-sum-list" class="mt-5 space-y-2.5 text-[14.5px]"></ul>
+          <p id="bk-sum-empty" class="mt-5 text-[14px] text-ink/50">Add a service to start.</p>
+          <dl class="mt-6 space-y-2 border-t border-ink/10 pt-5 text-[14px]">
+            <div class="flex justify-between"><dt class="text-ink/55">When</dt><dd id="bk-sum-when" class="font-semibold">–</dd></div>
+            <div class="flex justify-between"><dt class="text-ink/55">Time needed</dt><dd id="bk-sum-mins" class="font-semibold">–</dd></div>
+            <div class="flex justify-between text-[16px]"><dt class="font-bold">Estimate</dt><dd id="bk-sum-total" class="font-display text-[19px]">–</dd></div>
+          </dl>
+          <button id="bk-submit" type="submit" class="btn mt-7 w-full bg-ink text-cream hover:bg-ink-3 disabled:cursor-not-allowed disabled:opacity-35">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.2 8.2 0 0 1-4.1-3.6c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1.1 2.5 5.9 5.9 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.7a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+            Send request on WhatsApp
+          </button>
+          <p id="bk-hint" class="mt-3 text-center text-[12px] text-ink/50">Choose a service, day, time and your name.</p>
+          <p class="mt-5 border-t border-ink/10 pt-4 text-[12px] leading-relaxed text-ink/50">
+            We reply on WhatsApp to confirm. Need to change it? Just message us 3 hours before.
+            Prefer to talk? <a class="font-semibold text-ink underline" href={`tel:${business.phoneIntl}`}>Call {business.phoneDisplay}</a>
+          </p>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <div id="bk-toast" class="pointer-events-none fixed inset-x-0 bottom-24 z-50 flex justify-center opacity-0 transition duration-300 md:bottom-8" aria-live="polite">
+    <a href="#book" class="pointer-events-auto rounded-full bg-cream px-5 py-3 text-[13.5px] font-semibold text-ink shadow-2xl ring-1 ring-ink/10">
+      <span id="bk-toast-text">Added</span> · <span class="underline">View booking</span>
+    </a>
+  </div>
+
+  <script type="application/json" id="bk-data" set:html={JSON.stringify(payload)} />
+</section>
+
+<script>
+  type Svc = { id: string; name: string; mins: number; price: number; from: boolean; cat: string };
+  type Hr = { day: string; idx: number; open: string; close: string };
+  const data = JSON.parse(document.getElementById('bk-data')!.textContent!) as { services: Svc[]; hours: Hr[]; whatsapp: string };
+  const byId = new Map(data.services.map((s) => [s.id, s]));
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const state = { selected: [] as string[], day: '', time: '' };
+  const rwf = (n: number) => 'RWF ' + n.toLocaleString('en-US');
+
+  // Kigali "now" (UTC+2, no DST), independent of the visitor's own timezone.
+  const kigaliNow = () => {
+    const d = new Date();
+    return new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 2 * 3600000);
+  };
+  const toMin = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  // ---------- services ----------
+  function toggle(id: string, force?: boolean) {
+    const has = state.selected.includes(id);
+    const want = force ?? !has;
+    if (want && !has) state.selected.push(id);
+    if (!want && has) state.selected = state.selected.filter((x) => x !== id);
+    render();
+    return want;
+  }
+
+  function renderServices() {
+    const ul = $('bk-selected');
+    ul.innerHTML = '';
+    for (const id of state.selected) {
+      const s = byId.get(id)!;
+      const li = document.createElement('li');
+      li.className = 'inline-flex items-center gap-2 rounded-full bg-brass/15 py-2 pl-4 pr-2 text-[13.5px] font-semibold text-brass-2 ring-1 ring-brass/30';
+      li.innerHTML = `<span></span><button type="button" class="grid h-6 w-6 place-items-center rounded-full hover:bg-brass/25" aria-label="Remove">✕</button>`;
+      li.querySelector('span')!.textContent = s.name;
+      li.querySelector('button')!.addEventListener('click', () => toggle(id, false));
+      ul.appendChild(li);
+    }
+    document.querySelectorAll<HTMLButtonElement>('.add-btn').forEach((b) => {
+      const on = state.selected.includes(b.dataset.add!);
+      b.toggleAttribute('data-added', on);
+      b.querySelector('.add-label')!.textContent = on ? '✓ Added' : '+ Add';
+    });
+    const count = document.getElementById('mb-count');
+    if (count) {
+      count.textContent = String(state.selected.length);
+      count.classList.toggle('hidden', state.selected.length === 0);
+    }
+  }
+
+  // ---------- days & times ----------
+  function renderDays() {
+    const wrap = $('bk-days');
+    wrap.innerHTML = '';
+    const now = kigaliNow();
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const key = iso(d);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(state.day === key));
+      b.className = 'flex w-[4.4rem] shrink-0 flex-col items-center rounded-2xl border border-white/10 py-3 transition hover:border-brass/60 aria-checked:border-brass aria-checked:bg-brass aria-checked:text-ink';
+      const wd = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : d.toLocaleDateString('en-GB', { weekday: 'short' });
+      b.innerHTML = `<span class="text-[11px] font-semibold uppercase tracking-wider opacity-70">${wd}</span><span class="mt-1 font-display text-[22px] leading-none">${d.getDate()}</span><span class="mt-1 text-[11px] opacity-60">${d.toLocaleDateString('en-GB', { month: 'short' })}</span>`;
+      b.addEventListener('click', () => {
+        state.day = key;
+        state.time = '';
+        render();
+      });
+      wrap.appendChild(b);
+    }
+  }
+
+  function slotsFor(key: string) {
+    const [y, m, dd] = key.split('-').map(Number);
+    const d = new Date(y, m - 1, dd);
+    const h = data.hours.find((x) => x.idx === d.getDay())!;
+    const now = kigaliNow();
+    const isToday = key === iso(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes() + 30;
+    const out: string[] = [];
+    for (let t = toMin(h.open); t <= toMin(h.close) - 30; t += 30) {
+      if (isToday && t < nowMin) continue;
+      out.push(`${pad(Math.floor(t / 60))}:${pad(t % 60)}`);
+    }
+    return out;
+  }
+
+  function renderTimes() {
+    const wrap = $('bk-times');
+    wrap.innerHTML = '';
+    const empty = $('bk-times-empty');
+    if (!state.day) {
+      empty.classList.add('hidden');
+      return;
+    }
+    const slots = slotsFor(state.day);
+    empty.classList.toggle('hidden', slots.length > 0);
+    for (const t of slots) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(state.time === t));
+      b.className = 'rounded-xl border border-white/10 py-2.5 text-[14px] font-semibold tabular-nums transition hover:border-brass/60 aria-checked:border-brass aria-checked:bg-brass aria-checked:text-ink';
+      b.textContent = t;
+      b.addEventListener('click', () => {
+        state.time = t;
+        render();
+      });
+      wrap.appendChild(b);
+    }
+  }
+
+  // ---------- summary ----------
+  function whenLabel() {
+    if (!state.day) return '';
+    const [y, m, dd] = state.day.split('-').map(Number);
+    const d = new Date(y, m - 1, dd);
+    const date = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    return state.time ? `${date}, ${state.time}` : date;
+  }
+
+  function renderSummary() {
+    const list = $('bk-sum-list');
+    list.innerHTML = '';
+    const items = state.selected.map((id) => byId.get(id)!);
+    for (const s of items) {
+      const li = document.createElement('li');
+      li.className = 'flex justify-between gap-4';
+      li.innerHTML = '<span></span><span class="whitespace-nowrap font-semibold"></span>';
+      li.children[0].textContent = s.name;
+      li.children[1].textContent = (s.from ? 'from ' : '') + rwf(s.price);
+      list.appendChild(li);
+    }
+    $('bk-sum-empty').classList.toggle('hidden', items.length > 0);
+    const mins = items.reduce((a, s) => a + s.mins, 0);
+    const total = items.reduce((a, s) => a + s.price, 0);
+    const anyFrom = items.some((s) => s.from);
+    $('bk-sum-mins').textContent = mins ? (mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60 ? (mins % 60) + ' min' : ''}` : `${mins} min`) : '–';
+    $('bk-sum-total').textContent = total ? (anyFrom ? 'from ' : '') + rwf(total) : '–';
+    $('bk-sum-when').textContent = whenLabel() || '–';
+
+    const name = ($('bk-name') as HTMLInputElement).value.trim();
+    const ready = items.length > 0 && !!state.day && !!state.time && !!name;
+    ($('bk-submit') as HTMLButtonElement).disabled = !ready;
+    const missing = [!items.length && 'a service', !state.day && 'a day', state.day && !state.time && 'a time', !name && 'your name'].filter(Boolean);
+    $('bk-hint').textContent = ready ? 'Opens WhatsApp with your request ready to send.' : `Still needed: ${missing.join(', ')}.`;
+  }
+
+  function render() {
+    renderServices();
+    renderDays();
+    renderTimes();
+    renderSummary();
+  }
+
+  // ---------- wiring ----------
+  let toastTimer = 0;
+  function toast(text: string) {
+    const t = $('bk-toast');
+    $('bk-toast-text').textContent = text;
+    t.style.opacity = '1';
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => (t.style.opacity = '0'), 2600);
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-add]');
+    if (!btn) return;
+    const id = btn.dataset.add!;
+    if (btn.hasAttribute('data-go-book')) {
+      toggle(id, true);
+      document.getElementById('book')!.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    const added = toggle(id);
+    toast(added ? `Added ${byId.get(id)!.name}` : 'Removed');
+  });
+
+  ($('bk-add') as HTMLSelectElement).addEventListener('change', (e) => {
+    const sel = e.target as HTMLSelectElement;
+    if (sel.value) toggle(sel.value, true);
+    sel.value = '';
+  });
+  $('bk-name').addEventListener('input', renderSummary);
+
+  $('booking-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const items = state.selected.map((id) => byId.get(id)!);
+    const name = ($('bk-name') as HTMLInputElement).value.trim();
+    const stylist = ($('bk-stylist') as HTMLSelectElement).value;
+    const note = ($('bk-note') as HTMLTextAreaElement).value.trim();
+    const lines = [
+      `Hello Dave Mandap Salon & Spa! I'd like to book:`,
+      ...items.map((s) => `• ${s.name}`),
+      ``,
+      `When: ${whenLabel()}`,
+      `Stylist: ${stylist}`,
+      `Name: ${name}`,
+      note ? `Note: ${note}` : '',
+    ].filter((l, i, a) => !(l === '' && a[i - 1] === ''));
+    const url = `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(lines.join('\n').trim())}`;
+    window.open(url, '_blank', 'noopener');
+  });
+
+  render();
+</script>
